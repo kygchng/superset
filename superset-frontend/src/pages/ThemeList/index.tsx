@@ -51,6 +51,7 @@ import {
 } from 'src/components';
 
 import ThemeModal from 'src/features/themes/ThemeModal';
+import type { CellProps } from 'react-table';
 import { ThemeObject } from 'src/features/themes/types';
 import { QueryObjectColumns } from 'src/views/CRUD/types';
 import { Icons } from '@superset-ui/core/components/Icons';
@@ -365,7 +366,7 @@ function ThemesList({
   const columns = useMemo(
     () => [
       {
-        Cell: ({ row: { original } }: any) => {
+        Cell: ({ row: { original } }: CellProps<ThemeObject>) => {
           const isCurrentTheme =
             hasDevOverride() &&
             appliedThemeId &&
@@ -415,7 +416,9 @@ function ThemesList({
               changed_by: changedBy,
             },
           },
-        }: any) => <ModifiedInfo date={changedOn} user={changedBy} />,
+        }: CellProps<ThemeObject>) => (
+          <ModifiedInfo date={changedOn ?? ''} user={changedBy} />
+        ),
         Header: t('Last modified'),
         accessor: 'changed_on_delta_humanized',
         size: 'xl',
@@ -423,7 +426,7 @@ function ThemesList({
         id: 'changed_on_delta_humanized',
       },
       {
-        Cell: ({ row: { original } }: any) => {
+        Cell: ({ row: { original } }: CellProps<ThemeObject>) => {
           const handleEdit = () => handleThemeEdit(original);
           const handleDelete = () => {
             if (original.is_system_default || original.is_system_dark) {
