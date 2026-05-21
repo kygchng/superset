@@ -34,6 +34,7 @@ import {
   useListViewResource,
   useSingleViewResource,
 } from 'src/views/CRUD/hooks';
+import type { CellProps } from 'react-table';
 import { AlertObject, LogObject } from 'src/features/alerts/types';
 import { AnnotationObject } from 'src/features/annotations/types';
 
@@ -98,7 +99,7 @@ function ExecutionLog({
           row: {
             original: { state },
           },
-        }: any) => (
+        }: CellProps<LogObject>) => (
           <AlertStatusIcon state={state} isReportEnabled={isReportEnabled} />
         ),
         accessor: 'state',
@@ -112,7 +113,8 @@ function ExecutionLog({
           row: {
             original: { uuid: executionId },
           },
-        }: any) => (executionId ? executionId.slice(0, 6) : 'none'),
+        }: CellProps<LogObject>) =>
+          executionId ? executionId.slice(0, 6) : 'none',
         accessor: 'uuid',
         Header: t('Execution ID'),
         size: 'xs',
@@ -124,7 +126,7 @@ function ExecutionLog({
           row: {
             original: { scheduled_dttm: scheduledDttm },
           },
-        }: any) =>
+        }: CellProps<LogObject>) =>
           dayjs(new Date(scheduledDttm)).format('YYYY-MM-DD hh:mm:ss a'),
         accessor: 'scheduled_dttm',
         Header: t('Scheduled at (UTC)'),
@@ -173,7 +175,7 @@ function ExecutionLog({
           row: {
             original: { error_message = '' },
           },
-        }: any) => (
+        }: CellProps<LogObject>) => (
           <Tooltip title={error_message} placement="topLeft">
             <span>{error_message}</span>
           </Tooltip>

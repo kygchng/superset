@@ -17,6 +17,7 @@
  * under the License.
  */
 import { QueryState } from '@superset-ui/core';
+import { TagType } from 'src/components';
 import { User } from 'src/types/bootstrapTypes';
 import Database from 'src/types/Database';
 import Owner from 'src/types/Owner';
@@ -62,6 +63,7 @@ export interface Dashboard {
   slice_name?: string;
   id: number;
   published: boolean;
+  status?: string;
   url: string;
   thumbnail_url: string;
   owners: Owner[];
@@ -73,6 +75,7 @@ export type SavedQueryObject = {
   catalog: string | null;
   changed_on: string;
   changed_on_delta_humanized: string;
+  changed_by?: Owner;
   database: {
     database_name: string;
     id: number;
@@ -83,6 +86,7 @@ export type SavedQueryObject = {
   schema: string;
   sql: string | null;
   sql_tables?: { catalog?: string; schema: string; table: string }[];
+  tags?: TagType[];
 };
 
 export interface QueryObject {
@@ -148,6 +152,7 @@ export interface Tag {
   name: string;
   id: number;
   created_by: Owner;
+  dashboard_title?: string;
   description: string;
   type: string;
 }

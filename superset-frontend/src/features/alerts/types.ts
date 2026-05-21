@@ -124,6 +124,7 @@ export type AlertObject = {
   created_by?: user;
   created_on?: string;
   crontab?: string;
+  crontab_humanized?: string;
   custom_width?: number | null;
   dashboard?: MetaObject;
   dashboard_id?: number;

@@ -52,8 +52,10 @@ export interface Chart {
     first_name: string;
     last_name: string;
   };
+  changed_by?: Owner;
   datasource_name_text?: string;
-  form_data: {
+  datasource_url?: string;
+  form_data: QueryFormData & {
     viz_type: string;
   };
   is_managed_externally: boolean;

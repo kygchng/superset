@@ -64,6 +64,7 @@ import withToasts from 'src/components/MessageToasts/withToasts';
 import { Icons } from '@superset-ui/core/components/Icons';
 import PropertiesModal from 'src/dashboard/components/PropertiesModal';
 
+import type { CellProps } from 'react-table';
 import Dashboard from 'src/dashboard/containers/Dashboard';
 import {
   Dashboard as CRUDDashboard,
@@ -319,7 +320,7 @@ function DashboardList(props: DashboardListProps) {
           row: {
             original: { id },
           },
-        }: any) =>
+        }: CellProps<CRUDDashboard>) =>
           user?.userId && (
             <FaveStar
               itemId={id}
@@ -343,7 +344,7 @@ function DashboardList(props: DashboardListProps) {
               certification_details: certificationDetails,
             },
           },
-        }: any) => (
+        }: CellProps<CRUDDashboard>) => (
           <Link to={url} title={dashboardTitle}>
             {certifiedBy && (
               <>
@@ -365,7 +366,7 @@ function DashboardList(props: DashboardListProps) {
           row: {
             original: { status },
           },
-        }: any) => (
+        }: CellProps<CRUDDashboard>) => (
           <PublishedLabel isPublished={status === DashboardStatus.PUBLISHED} />
         ),
         Header: t('Status'),
@@ -407,7 +408,7 @@ function DashboardList(props: DashboardListProps) {
           row: {
             original: { owners = [] },
           },
-        }: any) => <FacePile users={owners} />,
+        }: CellProps<CRUDDashboard>) => <FacePile users={owners} />,
         Header: t('Owners'),
         accessor: 'owners',
         disableSortBy: true,
@@ -416,18 +417,15 @@ function DashboardList(props: DashboardListProps) {
       {
         Cell: ({
           row: {
-            original: {
-              changed_on_delta_humanized: changedOn,
-              changed_by: changedBy,
-            },
+            original: { changed_on_delta_humanized: changedOn },
           },
-        }: any) => <ModifiedInfo date={changedOn} user={changedBy} />,
+        }: CellProps<CRUDDashboard>) => <ModifiedInfo date={changedOn ?? ''} />,
         Header: t('Last modified'),
         accessor: 'changed_on_delta_humanized',
         id: 'changed_on_delta_humanized',
       },
       {
-        Cell: ({ row: { original } }: any) => {
+        Cell: ({ row: { original } }: CellProps<CRUDDashboard>) => {
           const handleDelete = () =>
             handleDashboardDelete(
               original,
@@ -435,8 +433,10 @@ function DashboardList(props: DashboardListProps) {
               addSuccessToast,
               addDangerToast,
             );
-          const handleEdit = () => openDashboardEditModal(original);
-          const handleExport = () => handleBulkDashboardExport([original]);
+          const handleEdit = () =>
+            openDashboardEditModal(original as unknown as Dashboard);
+          const handleExport = () =>
+            handleBulkDashboardExport([original as unknown as Dashboard]);
 
           return (
             <Actions className="actions">
@@ -670,7 +670,7 @@ function DashboardList(props: DashboardListProps) {
   const renderCard = useCallback(
     (dashboard: Dashboard) => (
       <DashboardCard
-        dashboard={dashboard}
+        dashboard={dashboard as unknown as CRUDDashboard}
         hasPerm={hasPerm}
         bulkSelectEnabled={bulkSelectEnabled}
         showThumbnails={
@@ -680,10 +680,14 @@ function DashboardList(props: DashboardListProps) {
         }
         userId={user?.userId}
         loading={loading}
-        openDashboardEditModal={openDashboardEditModal}
+        openDashboardEditModal={
+          openDashboardEditModal as (d: CRUDDashboard) => void
+        }
         saveFavoriteStatus={saveFavoriteStatus}
         favoriteStatus={favoriteStatus[dashboard.id]}
-        handleBulkDashboardExport={handleBulkDashboardExport}
+        handleBulkDashboardExport={
+          handleBulkDashboardExport as (d: CRUDDashboard[]) => void
+        }
         onDelete={dashboard => setDashboardToDelete(dashboard)}
       />
     ),

@@ -31,6 +31,12 @@ export type RLSObject = {
   group_key?: string;
   clause?: string;
   description?: string;
+  changed_on_delta_humanized?: string;
+  changed_by?: {
+    id: number;
+    first_name: string;
+    last_name: string;
+  };
 };
 
 export type TableObject = {
