@@ -42,6 +42,7 @@ import CodeSyntaxHighlighter, {
   preloadLanguages,
 } from '@superset-ui/core/components/CodeSyntaxHighlighter';
 import { DATETIME_WITH_TIME_ZONE, TIME_WITH_MS } from 'src/constants';
+import type { CellProps } from 'react-table';
 import { QueryObject, QueryObjectColumns } from 'src/views/CRUD/types';
 
 import { Icons } from '@superset-ui/core/components/Icons';
@@ -233,7 +234,7 @@ function QueryList({ addDangerToast }: QueryListProps) {
           row: {
             original: { start_time },
           },
-        }: any) => {
+        }: CellProps<QueryObject>) => {
           const start = extendedDayjs.utc(start_time).local();
           const formattedStartTimeData = start
             .format(DATETIME_WITH_TIME_ZONE)
@@ -256,7 +257,7 @@ function QueryList({ addDangerToast }: QueryListProps) {
           row: {
             original: { status, start_time, start_running_time, end_time },
           },
-        }: any) => {
+        }: CellProps<QueryObject>) => {
           const timerType = status === QueryState.Failed ? 'danger' : status;
           // Use start_running_time if available for more accurate duration
           const startTime = start_running_time || start_time;
@@ -302,7 +303,7 @@ function QueryList({ addDangerToast }: QueryListProps) {
           row: {
             original: { sql_tables: tables = [] },
           },
-        }: any) => {
+        }: CellProps<QueryObject>) => {
           const names = tables.map((table: any) => table.table);
           const main = names.length > 0 ? names.shift() : '';
 
@@ -344,7 +345,7 @@ function QueryList({ addDangerToast }: QueryListProps) {
           row: {
             original: { user },
           },
-        }: any) => getOwnerName(user),
+        }: CellProps<QueryObject>) => getOwnerName(user),
         id: QueryObjectColumns.UserFirstName,
       },
       {
@@ -361,7 +362,7 @@ function QueryList({ addDangerToast }: QueryListProps) {
       {
         accessor: QueryObjectColumns.Sql,
         Header: t('SQL'),
-        Cell: ({ row: { original, id } }: any) => (
+        Cell: ({ row: { original, id } }: CellProps<QueryObject>) => (
           <div
             tabIndex={0}
             role="button"
@@ -398,7 +399,7 @@ function QueryList({ addDangerToast }: QueryListProps) {
           row: {
             original: { id },
           },
-        }: any) => (
+        }: CellProps<QueryObject>) => (
           <Tooltip title={t('Open query in SQL Lab')} placement="bottom">
             <Link to={`/sqllab?queryId=${id}`}>
               <Icons.Full iconSize="l" />
