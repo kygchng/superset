@@ -175,7 +175,9 @@ class SecretsMigrator:
         table_name: str,
     ) -> Row:
         cols = ",".join(pk_columns + column_names)
-        return conn.execute(f"SELECT {cols} FROM {table_name}")  # noqa: S608
+        return conn.execute(
+            text(f"SELECT {cols} FROM {table_name}")  # noqa: S608 -- table/column names from ORM reflection metadata, not user input
+        )
 
     def _re_encrypt_row(
         self,
@@ -268,7 +270,7 @@ class SecretsMigrator:
         pk_bind = {f"_pk_{pk}": row[pk] for pk in pk_columns}
         conn.execute(
             text(
-                f"UPDATE {table_name} SET {set_cols} WHERE {where_clause}"  # noqa: S608
+                f"UPDATE {table_name} SET {set_cols} WHERE {where_clause}"  # noqa: S608 -- table/column names from ORM reflection metadata, not user input
             ),
             **pk_bind,
             **re_encrypted_columns,
