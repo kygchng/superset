@@ -91,14 +91,16 @@ export default function CardCollection({
               className={cx({
                 'card-selected':
                   bulkSelectEnabled &&
-                  (row as Row & UseRowSelectRowProps<any>).isSelected,
+                  (row as Row & UseRowSelectRowProps<Record<string, unknown>>)
+                    .isSelected,
                 'bulk-select': bulkSelectEnabled,
               })}
               key={row.id}
               onClick={e =>
                 handleClick(
                   e,
-                  (row as Row & UseRowSelectRowProps<any>).toggleRowSelected,
+                  (row as Row & UseRowSelectRowProps<Record<string, unknown>>)
+                    .toggleRowSelected,
                 )
               }
               role="none"

@@ -56,7 +56,7 @@ function UIFilters(
 
   useImperativeHandle(ref, () => ({
     clearFilters: () => {
-      filterRefs.forEach((filter: any) => {
+      filterRefs.forEach(filter => {
         filter.current?.clearFilter?.();
       });
     },

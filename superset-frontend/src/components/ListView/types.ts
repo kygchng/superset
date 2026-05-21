@@ -35,9 +35,9 @@ export interface SelectOption {
 
 export interface CardSortSelectOption {
   desc: boolean;
-  id: any;
+  id: string;
   label: string;
-  value: any;
+  value: string;
 }
 
 export interface ListViewFilter {

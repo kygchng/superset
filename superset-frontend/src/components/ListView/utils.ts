@@ -79,13 +79,14 @@ export class ListViewError extends Error {
 }
 
 // removes element from a list, returns new list
-export function removeFromList(list: any[], index: number): any[] {
+export function removeFromList<T>(list: T[], index: number): T[] {
   return list.filter((_, i) => index !== i);
 }
 
 // apply update to elements of object list, returns new list
-function updateInList(list: any[], index: number, update: any): any[] {
-  const element = list.find((_, i) => index === i);
+function updateInList<T>(list: T[], index: number, update: Partial<T>): T[] {
+  const element = list[index];
+  if (!element) return list;
 
   return [
     ...list.slice(0, index),
