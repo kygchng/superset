@@ -25,6 +25,7 @@ import {
   makeApi,
   getExtensionsRegistry,
 } from '@superset-ui/core';
+import type { CellProps } from 'react-table';
 import { css, styled } from '@apache-superset/core/theme';
 import { extendedDayjs } from '@superset-ui/core/utils/dates';
 import {
@@ -261,7 +262,7 @@ function AlertList({
           row: {
             original: { last_state: lastState },
           },
-        }: any) => (
+        }: CellProps<AlertObject>) => (
           <AlertStatusIcon
             state={lastState}
             isReportEnabled={isReportEnabled}
@@ -277,7 +278,7 @@ function AlertList({
           row: {
             original: { last_eval_dttm: lastEvalDttm },
           },
-        }: any) =>
+        }: CellProps<AlertObject>) =>
           lastEvalDttm
             ? extendedDayjs
                 .utc(lastEvalDttm)
@@ -303,7 +304,7 @@ function AlertList({
           row: {
             original: { crontab_humanized = '', timezone },
           },
-        }: any) => (
+        }: CellProps<AlertObject>) => (
           <Tooltip
             title={`${crontab_humanized} (${timezone})`}
             placement="topLeft"
@@ -318,7 +319,7 @@ function AlertList({
           row: {
             original: { recipients },
           },
-        }: any) =>
+        }: CellProps<AlertObject>) =>
           recipients.map((r: any) => (
             <RecipientIcon key={r.id} type={r.type} />
           )),
@@ -333,7 +334,7 @@ function AlertList({
           row: {
             original: { owners = [] },
           },
-        }: any) => <FacePile users={owners} />,
+        }: CellProps<AlertObject>) => <FacePile users={owners} />,
         Header: t('Owners'),
         id: 'owners',
         disableSortBy: true,
@@ -347,14 +348,16 @@ function AlertList({
               changed_by: changedBy,
             },
           },
-        }: any) => <ModifiedInfo date={changedOn} user={changedBy} />,
+        }: CellProps<AlertObject>) => (
+          <ModifiedInfo date={changedOn} user={changedBy} />
+        ),
         Header: t('Last modified'),
         accessor: 'changed_on_delta_humanized',
         size: 'xl',
         id: 'changed_on_delta_humanized',
       },
       {
-        Cell: ({ row: { original } }: any) => {
+        Cell: ({ row: { original } }: CellProps<AlertObject>) => {
           const allowEdit =
             original.owners.map((o: Owner) => o.id).includes(user.userId) ||
             isUserAdmin(user);
@@ -375,7 +378,7 @@ function AlertList({
         size: 'sm',
       },
       {
-        Cell: ({ row: { original } }: any) => {
+        Cell: ({ row: { original } }: CellProps<AlertObject>) => {
           const history = useHistory();
           const handleEdit = () => handleAlertEdit(original);
           const handleDelete = () => setCurrentAlertDeleting(original);
