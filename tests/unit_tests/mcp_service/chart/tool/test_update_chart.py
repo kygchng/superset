@@ -69,7 +69,7 @@ class TestUpdateChart:
         )
         table_request = UpdateChartRequest(identifier=123, config=table_config)
         assert table_request.identifier == 123
-        # config is now Dict[str, Any] in the schema; validate via dict access
+        # config is now dict[str, Any] in the schema; validate via dict access
         assert table_request.config.chart_type == "table"
         assert len(table_request.config.columns) == 2
         assert table_request.config.columns[0].name == "region"

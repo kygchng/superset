@@ -22,7 +22,7 @@ Pydantic schemas for dataset-related responses
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Annotated, Any, Dict, List, Literal
+from typing import Annotated, Any, Literal
 
 import humanize
 from pydantic import (
@@ -82,7 +82,7 @@ class DatasetFilter(ColumnOperator):
         description="Operator to use. Use get_schema(model_type='dataset') for "
         "available operators.",
     )
-    value: str | int | float | bool | List[str | int | float | bool] = Field(
+    value: str | int | float | bool | list[str | int | float | bool] = Field(
         ..., description="Value to filter by (type depends on col and opr)"
     )
 
@@ -131,7 +131,7 @@ class DatasetInfo(BaseModel):
     created_on_humanized: str | None = Field(
         None, description="Humanized creation time"
     )
-    tags: List[TagInfo] = Field(default_factory=list, description="Dataset tags")
+    tags: list[TagInfo] = Field(default_factory=list, description="Dataset tags")
     is_virtual: bool | None = Field(
         None, description="Whether the dataset is virtual (uses SQL)"
     )
@@ -143,15 +143,15 @@ class DatasetInfo(BaseModel):
     main_dttm_col: str | None = Field(None, description="Main datetime column")
     offset: int | None = Field(None, description="Offset")
     cache_timeout: int | None = Field(None, description="Cache timeout")
-    params: Dict[str, Any | None] | None = Field(None, description="Extra params")
-    template_params: Dict[str, Any | None] | None = Field(
+    params: dict[str, Any | None] | None = Field(None, description="Extra params")
+    template_params: dict[str, Any | None] | None = Field(
         None, description="Template params"
     )
-    extra: Dict[str, Any | None] | None = Field(None, description="Extra metadata")
-    columns: List[TableColumnInfo] = Field(
+    extra: dict[str, Any | None] | None = Field(None, description="Extra metadata")
+    columns: list[TableColumnInfo] = Field(
         default_factory=list, description="Columns in the dataset"
     )
-    metrics: List[SqlMetricInfo] = Field(
+    metrics: list[SqlMetricInfo] = Field(
         default_factory=list,
         description="Saved metrics (pre-defined aggregations). "
         "NOT columns — use saved_metric=true in chart configs.",
@@ -166,7 +166,7 @@ class DatasetInfo(BaseModel):
     )
 
     @model_serializer(mode="wrap")
-    def _filter_fields_by_context(self, serializer: Any, info: Any) -> Dict[str, Any]:
+    def _filter_fields_by_context(self, serializer: Any, info: Any) -> dict[str, Any]:
         """Filter fields based on serialization context.
 
         If context contains 'select_columns', only include those fields.
@@ -194,7 +194,7 @@ class DatasetInfo(BaseModel):
 
 
 class DatasetList(BaseModel):
-    datasets: List[DatasetInfo]
+    datasets: list[DatasetInfo]
     count: int
     total_count: int
     page: int
@@ -202,23 +202,23 @@ class DatasetList(BaseModel):
     total_pages: int
     has_previous: bool
     has_next: bool
-    columns_requested: List[str] = Field(
+    columns_requested: list[str] = Field(
         default_factory=list,
         description="Requested columns for the response",
     )
-    columns_loaded: List[str] = Field(
+    columns_loaded: list[str] = Field(
         default_factory=list,
         description="Columns that were actually loaded for each dataset",
     )
-    columns_available: List[str] = Field(
+    columns_available: list[str] = Field(
         default_factory=list,
         description="All columns available for selection via select_columns parameter",
     )
-    sortable_columns: List[str] = Field(
+    sortable_columns: list[str] = Field(
         default_factory=list,
         description="Columns that can be used with order_column parameter",
     )
-    filters_applied: List[DatasetFilter] = Field(
+    filters_applied: list[DatasetFilter] = Field(
         default_factory=list,
         description="List of advanced filter dicts applied to the query.",
     )
@@ -231,7 +231,7 @@ class ListDatasetsRequest(OwnedByMeMixin, CreatedByMeMixin, MetadataCacheControl
     """Request schema for list_datasets with clear, unambiguous types."""
 
     filters: Annotated[
-        List[DatasetFilter],
+        list[DatasetFilter],
         Field(
             default_factory=list,
             description="List of filter objects (column, operator, value). Each "
@@ -240,7 +240,7 @@ class ListDatasetsRequest(OwnedByMeMixin, CreatedByMeMixin, MetadataCacheControl
         ),
     ]
     select_columns: Annotated[
-        List[str],
+        list[str],
         Field(
             default_factory=list,
             description="List of columns to select. Defaults to common columns if not "
@@ -384,7 +384,7 @@ class CreateVirtualDatasetResponse(BaseModel):
     dataset_name: str = Field(..., description="Name of the created dataset.")
     sql: str = Field(..., description="SQL query stored in the dataset.")
     database_id: int = Field(..., description="Database ID used.")
-    columns: List[str] = Field(
+    columns: list[str] = Field(
         default_factory=list,
         description="Column names available for charting. "
         "Use these when building chart configs.",
@@ -445,14 +445,14 @@ class QueryDatasetRequest(QueryCacheControl):
         ...,
         description="Dataset identifier — numeric ID or UUID string.",
     )
-    metrics: List[str] = Field(
+    metrics: list[str] = Field(
         default_factory=list,
         description=(
             "Saved metric names to compute (e.g. ['count', 'avg_revenue']). "
             "Use get_dataset_info to discover available metrics."
         ),
     )
-    columns: List[str] = Field(
+    columns: list[str] = Field(
         default_factory=list,
         description=(
             "Column/dimension names for GROUP BY or SELECT "
@@ -460,7 +460,7 @@ class QueryDatasetRequest(QueryCacheControl):
             "Use get_dataset_info to discover available columns."
         ),
     )
-    filters: List[QueryDatasetFilter] = Field(
+    filters: list[QueryDatasetFilter] = Field(
         default_factory=list,
         description=(
             'Filter conditions (e.g. [{"col": "status", "op": "==", "val": "active"}]).'
@@ -481,7 +481,7 @@ class QueryDatasetRequest(QueryCacheControl):
             "Defaults to the dataset's main datetime column."
         ),
     )
-    order_by: List[str] | None = Field(
+    order_by: list[str] | None = Field(
         default=None,
         description="Column or metric names to sort results by.",
     )
@@ -514,10 +514,10 @@ class QueryDatasetResponse(BaseModel):
 
     dataset_id: int = Field(..., description="Dataset ID")
     dataset_name: str = Field(..., description="Dataset name")
-    columns: List[DataColumn] = Field(
+    columns: list[DataColumn] = Field(
         default_factory=list, description="Column metadata for returned data"
     )
-    data: List[Dict[str, Any]] = Field(
+    data: list[dict[str, Any]] = Field(
         default_factory=list, description="Query result rows"
     )
     row_count: int = Field(0, description="Number of rows returned")
@@ -531,15 +531,15 @@ class QueryDatasetResponse(BaseModel):
     cache_status: CacheStatus | None = Field(
         None, description="Cache hit/miss information"
     )
-    applied_filters: List[QueryDatasetFilter] = Field(
+    applied_filters: list[QueryDatasetFilter] = Field(
         default_factory=list, description="Filters that were applied to the query"
     )
-    warnings: List[str] = Field(
+    warnings: list[str] = Field(
         default_factory=list, description="Any warnings encountered during execution"
     )
 
 
-def _parse_json_field(obj: Any, field_name: str) -> Dict[str, Any] | None:
+def _parse_json_field(obj: Any, field_name: str) -> dict[str, Any] | None:
     """Parse a field that may be stored as a JSON string into a dict."""
     value = getattr(obj, field_name, None)
     if isinstance(value, str):

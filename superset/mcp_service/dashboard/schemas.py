@@ -67,7 +67,7 @@ from __future__ import annotations
 
 import logging
 from datetime import datetime
-from typing import Annotated, Any, Dict, List, Literal, TYPE_CHECKING
+from typing import Annotated, Any, Literal, TYPE_CHECKING
 
 import humanize
 from pydantic import (
@@ -186,7 +186,7 @@ class DashboardFilter(ColumnOperator):
         description="Operator to use. Use get_schema(model_type='dashboard') for "
         "available operators.",
     )
-    value: str | int | float | bool | List[str | int | float | bool] = Field(
+    value: str | int | float | bool | list[str | int | float | bool] = Field(
         ..., description="Value to filter by (type depends on col and opr)"
     )
 
@@ -195,7 +195,7 @@ class ListDashboardsRequest(OwnedByMeMixin, CreatedByMeMixin, MetadataCacheContr
     """Request schema for list_dashboards with clear, unambiguous types."""
 
     filters: Annotated[
-        List[DashboardFilter],
+        list[DashboardFilter],
         Field(
             default_factory=list,
             description="List of filter objects (column, operator, value). Each "
@@ -204,7 +204,7 @@ class ListDashboardsRequest(OwnedByMeMixin, CreatedByMeMixin, MetadataCacheContr
         ),
     ]
     select_columns: Annotated[
-        List[str],
+        list[str],
         Field(
             default_factory=list,
             description="List of columns to select. Defaults to common columns "
@@ -214,7 +214,7 @@ class ListDashboardsRequest(OwnedByMeMixin, CreatedByMeMixin, MetadataCacheContr
 
     @field_validator("filters", mode="before")
     @classmethod
-    def parse_filters(cls, v: Any) -> List[DashboardFilter]:
+    def parse_filters(cls, v: Any) -> list[DashboardFilter]:
         """
         Parse filters from JSON string or list.
 
@@ -227,7 +227,7 @@ class ListDashboardsRequest(OwnedByMeMixin, CreatedByMeMixin, MetadataCacheContr
 
     @field_validator("select_columns", mode="before")
     @classmethod
-    def parse_select_columns(cls, v: Any) -> List[str]:
+    def parse_select_columns(cls, v: Any) -> list[str]:
         """
         Parse select_columns from JSON string, list, or CSV string.
 
@@ -322,7 +322,7 @@ class NativeFilterSummary(BaseModel):
     filter_type: str | None = Field(
         None, description="Filter type (e.g. filter_select, filter_range)"
     )
-    targets: List[Dict[str, Any]] = Field(
+    targets: list[dict[str, Any]] = Field(
         default_factory=list,
         description="Filter targets (column name and dataset ID)",
     )
@@ -362,11 +362,11 @@ class DashboardInfo(BaseModel):
     created_on_humanized: str | None = None
     changed_on_humanized: str | None = None
     chart_count: int = 0
-    tags: List[TagInfo] = Field(default_factory=list)
-    charts: List[DashboardChartSummary] = Field(default_factory=list)
+    tags: list[TagInfo] = Field(default_factory=list)
+    charts: list[DashboardChartSummary] = Field(default_factory=list)
 
     # Structured filter information extracted from json_metadata
-    native_filters: List[NativeFilterSummary] = Field(
+    native_filters: list[NativeFilterSummary] = Field(
         default_factory=list,
         description=(
             "Native filters configured on this dashboard. Extracted from "
@@ -380,7 +380,7 @@ class DashboardInfo(BaseModel):
     )
 
     # Omission metadata — tells the agent what was stripped and why
-    omitted_fields: Dict[str, str] = Field(
+    omitted_fields: dict[str, str] = Field(
         default_factory=dict,
         description=(
             "Fields omitted from this response to reduce size. Keys are field "
@@ -398,7 +398,7 @@ class DashboardInfo(BaseModel):
             "the filter_state came from a permalink rather than the default dashboard."
         ),
     )
-    filter_state: Dict[str, Any] | None = Field(
+    filter_state: dict[str, Any] | None = Field(
         None,
         description=(
             "Filter state from permalink. Contains dataMask (native filter values), "
@@ -419,7 +419,7 @@ class DashboardInfo(BaseModel):
     model_config = ConfigDict(from_attributes=True, ser_json_timedelta="iso8601")
 
     @model_serializer(mode="wrap")
-    def _filter_fields_by_context(self, serializer: Any, info: Any) -> Dict[str, Any]:
+    def _filter_fields_by_context(self, serializer: Any, info: Any) -> dict[str, Any]:
         """Filter fields based on serialization context.
 
         If context contains 'select_columns', only include those fields.
@@ -439,7 +439,7 @@ class DashboardInfo(BaseModel):
 
 
 class DashboardList(BaseModel):
-    dashboards: List[DashboardInfo]
+    dashboards: list[DashboardInfo]
     count: int
     total_count: int
     page: int
@@ -447,23 +447,23 @@ class DashboardList(BaseModel):
     total_pages: int
     has_previous: bool
     has_next: bool
-    columns_requested: List[str] = Field(
+    columns_requested: list[str] = Field(
         default_factory=list,
         description="Requested columns for the response",
     )
-    columns_loaded: List[str] = Field(
+    columns_loaded: list[str] = Field(
         default_factory=list,
         description="Columns that were actually loaded for each dashboard",
     )
-    columns_available: List[str] = Field(
+    columns_available: list[str] = Field(
         default_factory=list,
         description="All columns available for selection via select_columns parameter",
     )
-    sortable_columns: List[str] = Field(
+    sortable_columns: list[str] = Field(
         default_factory=list,
         description="Columns that can be used with order_column parameter",
     )
-    filters_applied: List[DashboardFilter] = Field(
+    filters_applied: list[DashboardFilter] = Field(
         default_factory=list,
         description="List of advanced filter dicts applied to the query.",
     )
@@ -513,7 +513,7 @@ class GenerateDashboardRequest(BaseModel):
 
     model_config = ConfigDict(populate_by_name=True)
 
-    chart_ids: List[int] = Field(
+    chart_ids: list[int] = Field(
         ..., description="List of chart IDs to include in the dashboard", min_length=1
     )
     dashboard_title: str | None = Field(
@@ -528,7 +528,7 @@ class GenerateDashboardRequest(BaseModel):
     published: bool = Field(
         default=False, description="Whether to publish the dashboard"
     )
-    sanitization_warnings: List[str] = Field(
+    sanitization_warnings: list[str] = Field(
         default_factory=list,
         description=(
             "Internal: warnings emitted when user input was altered by "
@@ -608,7 +608,7 @@ class GenerateDashboardResponse(BaseModel):
     )
     dashboard_url: str | None = Field(None, description="URL to view the dashboard")
     error: str | None = Field(None, description="Error message, if creation failed")
-    warnings: List[str] = Field(
+    warnings: list[str] = Field(
         default_factory=list,
         description=(
             "Non-fatal advisory messages about the created dashboard — "
@@ -618,7 +618,7 @@ class GenerateDashboardResponse(BaseModel):
     )
 
 
-def _parse_json_metadata(json_metadata_str: str | None) -> Dict[str, Any] | None:
+def _parse_json_metadata(json_metadata_str: str | None) -> dict[str, Any] | None:
     """Parse json_metadata string into a dict, returning None on any failure.
 
     Handles None/empty input, invalid JSON, and non-dict JSON values
@@ -639,7 +639,7 @@ def _extract_native_filters(
     json_metadata_str: str | None,
     *,
     include_data_model_metadata: bool = False,
-) -> List[NativeFilterSummary]:
+) -> list[NativeFilterSummary]:
     """Extract native filter summaries from raw json_metadata string.
 
     Parses the json_metadata JSON blob and pulls out only the filter
@@ -655,7 +655,7 @@ def _extract_native_filters(
     if not isinstance(native_filters, list):
         return []
 
-    summaries: List[NativeFilterSummary] = []
+    summaries: list[NativeFilterSummary] = []
     for f in native_filters:
         if not isinstance(f, dict):
             continue
@@ -691,7 +691,7 @@ def _extract_cross_filters_enabled(json_metadata_str: str | None) -> bool | None
 
 def _build_omitted_fields(
     json_metadata_str: str | None, position_json_str: str | None
-) -> Dict[str, str]:
+) -> dict[str, str]:
     """Build omission metadata describing which fields were stripped and why.
 
     Uses the shared OmittedFieldsBuilder utility so the pattern is consistent
@@ -749,8 +749,8 @@ def serialize_chart_summary(
 
 
 def redact_filter_state_data_model_metadata(
-    filter_state: Dict[str, Any],
-) -> Dict[str, Any]:
+    filter_state: dict[str, Any],
+) -> dict[str, Any]:
     """Remove permalink filter state fields that expose data-model metadata."""
     return {
         key: value
