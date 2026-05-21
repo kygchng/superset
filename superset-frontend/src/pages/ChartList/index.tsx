@@ -16,6 +16,7 @@
  * specific language governing permissions and limitations
  * under the License.
  */
+import type { CellProps } from 'react-table';
 import { SupersetTheme } from '@apache-superset/core/theme';
 import { t } from '@apache-superset/core/translation';
 import {
@@ -340,7 +341,7 @@ function ChartList(props: ChartListProps) {
           row: {
             original: { id },
           },
-        }: any) =>
+        }: CellProps<Chart>) =>
           userId && (
             <FaveStar
               itemId={id}
@@ -365,7 +366,7 @@ function ChartList(props: ChartListProps) {
               description,
             },
           },
-        }: any) => (
+        }: CellProps<Chart>) => (
           <FlexRowContainer>
             <Link to={url} data-test={`${sliceName}-list-chart-title`}>
               {certifiedBy && (
@@ -390,7 +391,7 @@ function ChartList(props: ChartListProps) {
           row: {
             original: { viz_type: vizType, form_data: formData },
           },
-        }: any) => (
+        }: CellProps<Chart>) => (
           <>
             {registry.get(vizType)?.name || vizType}
             {formData && isMatrixifyEnabled(formData) && (
@@ -416,7 +417,7 @@ function ChartList(props: ChartListProps) {
               datasource_url: dsUrl,
             },
           },
-        }: any) => {
+        }: CellProps<Chart>) => {
           // Extract dataset name from datasource_name_text
           // Format can be "schema.name" or just "name"
           const displayName = dsNameTxt
@@ -442,7 +443,7 @@ function ChartList(props: ChartListProps) {
           row: {
             original: { dashboards },
           },
-        }: any) => <DashboardCrossLinks dashboards={dashboards} />,
+        }: CellProps<Chart>) => <DashboardCrossLinks dashboards={dashboards} />,
         Header: t('On dashboards'),
         accessor: 'dashboards',
         disableSortBy: true,
@@ -454,7 +455,7 @@ function ChartList(props: ChartListProps) {
           row: {
             original: { tags = [] },
           },
-        }: any) => (
+        }: CellProps<Chart>) => (
           // Only show custom type tags
           <TagsList
             tags={tags.filter((tag: TagType) =>
@@ -477,7 +478,7 @@ function ChartList(props: ChartListProps) {
           row: {
             original: { owners = [] },
           },
-        }: any) => <FacePile users={owners} />,
+        }: CellProps<Chart>) => <FacePile users={owners} />,
         Header: t('Owners'),
         accessor: 'owners',
         disableSortBy: true,
@@ -492,14 +493,16 @@ function ChartList(props: ChartListProps) {
               changed_by: changedBy,
             },
           },
-        }: any) => <ModifiedInfo date={changedOn} user={changedBy} />,
+        }: CellProps<Chart>) => (
+          <ModifiedInfo date={changedOn} user={changedBy} />
+        ),
         Header: t('Last modified'),
         accessor: 'last_saved_at',
         size: 'xl',
         id: 'last_saved_at',
       },
       {
-        Cell: ({ row: { original } }: any) => {
+        Cell: ({ row: { original } }: CellProps<Chart>) => {
           const handleDelete = () =>
             handleChartDelete(
               original,

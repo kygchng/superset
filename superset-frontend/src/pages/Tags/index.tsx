@@ -16,6 +16,7 @@
  * specific language governing permissions and limitations
  * under the License.
  */
+import type { CellProps } from 'react-table';
 import { useMemo, useState } from 'react';
 import { t } from '@apache-superset/core/translation';
 import { isFeatureEnabled, FeatureFlag } from '@superset-ui/core';
@@ -147,7 +148,7 @@ function TagList(props: TagListProps) {
           row: {
             original: { id },
           },
-        }: any) =>
+        }: CellProps<Tag>) =>
           userId && (
             <FaveStar
               itemId={id}
@@ -166,7 +167,7 @@ function TagList(props: TagListProps) {
           row: {
             original: { id, name: tagName },
           },
-        }: any) => (
+        }: CellProps<Tag>) => (
           <AntdTag>
             <Link to={`/superset/all_entities/?id=${id}`}>{tagName}</Link>
           </AntdTag>
@@ -184,14 +185,16 @@ function TagList(props: TagListProps) {
               changed_by: changedBy,
             },
           },
-        }: any) => <ModifiedInfo date={changedOn} user={changedBy} />,
+        }: CellProps<Tag>) => (
+          <ModifiedInfo date={changedOn} user={changedBy} />
+        ),
         Header: t('Last modified'),
         accessor: 'changed_on_delta_humanized',
         size: 'xl',
         id: 'changed_on_delta_humanized',
       },
       {
-        Cell: ({ row: { original } }: any) => {
+        Cell: ({ row: { original } }: CellProps<Tag>) => {
           const handleEdit = () => handleTagEdit(original);
           return (
             <Actions className="actions">
