@@ -18,6 +18,7 @@
  */
 
 import { useMemo, useState } from 'react';
+import type { CellProps } from 'react-table';
 import { t } from '@apache-superset/core/translation';
 import { SupersetClient } from '@superset-ui/core';
 import { useListViewResource } from 'src/views/CRUD/hooks';
@@ -90,42 +91,48 @@ export default function UserRegistrations() {
         accessor: 'username',
         id: 'username',
         Header: t('Username'),
-        Cell: ({ row: { original } }: any) => original.username,
+        Cell: ({ row: { original } }: CellProps<UserRegistration>) =>
+          original.username,
       },
       {
         accessor: 'first_name',
         id: 'first_name',
         Header: t('First name'),
-        Cell: ({ row: { original } }: any) => original.first_name,
+        Cell: ({ row: { original } }: CellProps<UserRegistration>) =>
+          original.first_name,
       },
       {
         accessor: 'last_name',
         id: 'last_name',
         Header: t('Last name'),
-        Cell: ({ row: { original } }: any) => original.last_name,
+        Cell: ({ row: { original } }: CellProps<UserRegistration>) =>
+          original.last_name,
       },
       {
         accessor: 'email',
         id: 'email',
         Header: t('Email'),
-        Cell: ({ row: { original } }: any) => original.email,
+        Cell: ({ row: { original } }: CellProps<UserRegistration>) =>
+          original.email,
       },
       {
         accessor: 'registration_hash',
         id: 'registration_hash',
         Header: t('Registration hash'),
-        Cell: ({ row: { original } }: any) => original.registration_hash,
+        Cell: ({ row: { original } }: CellProps<UserRegistration>) =>
+          original.registration_hash,
       },
       {
         accessor: 'registration_date',
         id: 'registration_date',
         Header: t('Registration date'),
-        Cell: ({ row: { original } }: any) => original.registration_date,
+        Cell: ({ row: { original } }: CellProps<UserRegistration>) =>
+          original.registration_date,
       },
       {
         id: 'actions',
         Header: t('Actions'),
-        Cell: ({ row: { original } }: any) => {
+        Cell: ({ row: { original } }: CellProps<UserRegistration>) => {
           const actions = [
             {
               label: 'registrations-list-delete-action',

@@ -18,6 +18,7 @@
  */
 
 import { useCallback, useMemo, useState, useEffect } from 'react';
+import type { CellProps } from 'react-table';
 import { t } from '@apache-superset/core/translation';
 import { SupersetClient } from '@superset-ui/core';
 import { Alert } from '@apache-superset/core/components';
@@ -365,7 +366,7 @@ function ThemesList({
   const columns = useMemo(
     () => [
       {
-        Cell: ({ row: { original } }: any) => {
+        Cell: ({ row: { original } }: CellProps<ThemeObject>) => {
           const isCurrentTheme =
             hasDevOverride() &&
             appliedThemeId &&
@@ -415,7 +416,9 @@ function ThemesList({
               changed_by: changedBy,
             },
           },
-        }: any) => <ModifiedInfo date={changedOn} user={changedBy} />,
+        }: CellProps<ThemeObject>) => (
+          <ModifiedInfo date={changedOn} user={changedBy} />
+        ),
         Header: t('Last modified'),
         accessor: 'changed_on_delta_humanized',
         size: 'xl',
@@ -423,7 +426,7 @@ function ThemesList({
         id: 'changed_on_delta_humanized',
       },
       {
-        Cell: ({ row: { original } }: any) => {
+        Cell: ({ row: { original } }: CellProps<ThemeObject>) => {
           const handleEdit = () => handleThemeEdit(original);
           const handleDelete = () => {
             if (original.is_system_default || original.is_system_dark) {

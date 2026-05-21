@@ -24,6 +24,7 @@ import {
   fDuration,
 } from '@superset-ui/core/utils/dates';
 import { useEffect, useMemo } from 'react';
+import type { CellProps } from 'react-table';
 import { Link, useParams } from 'react-router-dom';
 import { Label, Tooltip } from '@superset-ui/core/components';
 import { ListView } from 'src/components';
@@ -98,7 +99,7 @@ function ExecutionLog({
           row: {
             original: { state },
           },
-        }: any) => (
+        }: CellProps<LogObject>) => (
           <AlertStatusIcon state={state} isReportEnabled={isReportEnabled} />
         ),
         accessor: 'state',
@@ -112,7 +113,7 @@ function ExecutionLog({
           row: {
             original: { uuid: executionId },
           },
-        }: any) => (executionId ? executionId.slice(0, 6) : 'none'),
+        }: CellProps<LogObject>) => (executionId ? executionId.slice(0, 6) : 'none'),
         accessor: 'uuid',
         Header: t('Execution ID'),
         size: 'xs',
@@ -124,7 +125,7 @@ function ExecutionLog({
           row: {
             original: { scheduled_dttm: scheduledDttm },
           },
-        }: any) =>
+        }: CellProps<LogObject>) =>
           dayjs(new Date(scheduledDttm)).format('YYYY-MM-DD hh:mm:ss a'),
         accessor: 'scheduled_dttm',
         Header: t('Scheduled at (UTC)'),
@@ -173,7 +174,7 @@ function ExecutionLog({
           row: {
             original: { error_message = '' },
           },
-        }: any) => (
+        }: CellProps<LogObject>) => (
           <Tooltip title={error_message} placement="topLeft">
             <span>{error_message}</span>
           </Tooltip>
