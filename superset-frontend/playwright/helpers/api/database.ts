@@ -21,8 +21,9 @@ import { Page, APIResponse } from '@playwright/test';
 import rison from 'rison';
 import { apiGet, apiPost, apiDelete, ApiRequestOptions } from './requests';
 
-const ENDPOINTS = {
+export const ENDPOINTS = {
   DATABASE: 'api/v1/database/',
+  VALIDATE_PARAMETERS: 'api/v1/database/validate_parameters/',
 } as const;
 
 /**
