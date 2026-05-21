@@ -29,6 +29,10 @@ export class ExplorePage {
   private static readonly SELECTORS = {
     DATASOURCE_CONTROL: '[data-test="datasource-control"]',
     VIZ_SWITCHER: '[data-test="fast-viz-switcher"]',
+    METADATA_BAR: '[data-test="metadata-bar"]',
+    ACTIONS_TRIGGER: '[data-test="actions-trigger"]',
+    SAVE_BUTTON: '[data-test="query-save-button"]',
+    CHART_CONTAINER: 'div.chart-container',
   } as const;
 
   constructor(page: Page) {
@@ -84,5 +88,49 @@ export class ExplorePage {
    */
   getVizSwitcher(): Locator {
     return this.page.locator(ExplorePage.SELECTORS.VIZ_SWITCHER);
+  }
+
+  /**
+   * Gets the metadata bar locator.
+   */
+  getMetadataBar(): Locator {
+    return this.page.locator(ExplorePage.SELECTORS.METADATA_BAR);
+  }
+
+  /**
+   * Gets the actions trigger (kebab menu) locator.
+   */
+  getActionsTrigger(): Locator {
+    return this.page.locator(ExplorePage.SELECTORS.ACTIONS_TRIGGER);
+  }
+
+  /**
+   * Clicks the actions trigger to open the actions dropdown.
+   */
+  async clickActionsTrigger(): Promise<void> {
+    await this.page.locator(ExplorePage.SELECTORS.ACTIONS_TRIGGER).click();
+  }
+
+  /**
+   * Gets the save button locator.
+   */
+  getSaveButton(): Locator {
+    return this.page.locator(ExplorePage.SELECTORS.SAVE_BUTTON);
+  }
+
+  /**
+   * Clicks the save button.
+   */
+  async clickSaveButton(): Promise<void> {
+    await this.page
+      .locator(ExplorePage.SELECTORS.SAVE_BUTTON)
+      .click({ force: true });
+  }
+
+  /**
+   * Gets the chart container locator.
+   */
+  getChartContainer(): Locator {
+    return this.page.locator(ExplorePage.SELECTORS.CHART_CONTAINER);
   }
 }
