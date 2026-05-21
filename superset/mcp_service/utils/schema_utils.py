@@ -25,7 +25,7 @@ for input parameters, making MCP tools more flexible for different clients.
 from __future__ import annotations
 
 import logging
-from typing import Any, Callable, List, Type, TypeVar
+from typing import Any, Callable, Type, TypeVar
 
 from pydantic import BaseModel, ValidationError
 
@@ -110,7 +110,7 @@ def parse_json_or_passthrough(
 
 def parse_json_or_list(
     value: Any, param_name: str = "parameter", item_separator: str = ","
-) -> List[Any]:
+) -> list[Any]:
     """
     Parse a value into a list, accepting JSON string, list, or comma-separated string.
 
@@ -226,7 +226,7 @@ def parse_json_or_model_list(
     value: Any,
     model_class: Type[BaseModel],
     param_name: str = "parameter",
-) -> List[BaseModel]:
+) -> list[BaseModel]:
     """
     Parse a value into a list of Pydantic models, accepting JSON string or list.
 
@@ -316,7 +316,7 @@ def json_or_passthrough_validator(
 
 def json_or_list_validator(
     param_name: str | None = None, item_separator: str = ","
-) -> Callable[[Type[BaseModel], Any, Any], List[Any]]:
+) -> Callable[[Type[BaseModel], Any, Any], list[Any]]:
     """
     Decorator factory for Pydantic validators that parse values into lists.
 
@@ -329,7 +329,7 @@ def json_or_list_validator(
 
     Example:
         >>> class MySchema(BaseModel):
-        ...     items: List[str]
+        ...     items: list[str]
         ...
         ...     @field_validator('items', mode='before')
         ...     @classmethod
@@ -337,7 +337,7 @@ def json_or_list_validator(
         ...         return parse_json_or_list(v, 'items')
     """
 
-    def validator(cls: Type[BaseModel], v: Any, info: Any = None) -> List[Any]:
+    def validator(cls: Type[BaseModel], v: Any, info: Any = None) -> list[Any]:
         field_name = param_name or (info.field_name if info else "field")
         return parse_json_or_list(v, field_name, item_separator)
 
@@ -346,7 +346,7 @@ def json_or_list_validator(
 
 def json_or_model_list_validator(
     model_class: Type[BaseModel], param_name: str | None = None
-) -> Callable[[Type[BaseModel], Any, Any], List[BaseModel]]:
+) -> Callable[[Type[BaseModel], Any, Any], list[BaseModel]]:
     """
     Decorator factory for Pydantic validators that parse lists of models.
 
@@ -363,7 +363,7 @@ def json_or_model_list_validator(
         ...     value: str
         ...
         >>> class MySchema(BaseModel):
-        ...     filters: List[FilterModel]
+        ...     filters: list[FilterModel]
         ...
         ...     @field_validator('filters', mode='before')
         ...     @classmethod
@@ -371,7 +371,7 @@ def json_or_model_list_validator(
         ...         return parse_json_or_model_list(v, FilterModel, 'filters')
     """
 
-    def validator(cls: Type[BaseModel], v: Any, info: Any = None) -> List[BaseModel]:
+    def validator(cls: Type[BaseModel], v: Any, info: Any = None) -> list[BaseModel]:
         field_name = param_name or (info.field_name if info else "field")
         return parse_json_or_model_list(v, model_class, field_name)
 
