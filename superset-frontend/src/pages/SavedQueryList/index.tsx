@@ -17,6 +17,7 @@
  * under the License.
  */
 
+import type { CellProps } from 'react-table';
 import { t } from '@apache-superset/core/translation';
 import {
   FeatureFlag,
@@ -342,7 +343,9 @@ function SavedQueryList({
           row: {
             original: { id, label },
           },
-        }: any) => <Link to={`/sqllab?savedQueryId=${id}`}>{label}</Link>,
+        }: CellProps<SavedQueryObject>) => (
+          <Link to={`/sqllab?savedQueryId=${id}`}>{label}</Link>
+        ),
         id: 'label',
       },
       {
@@ -374,7 +377,7 @@ function SavedQueryList({
           row: {
             original: { sql_tables: tables = [] },
           },
-        }: any) => {
+        }: CellProps<SavedQueryObject>) => {
           const names = tables.map((table: any) => table.table);
           const main = names?.shift() || '';
 
@@ -413,7 +416,7 @@ function SavedQueryList({
           row: {
             original: { tags = [] },
           },
-        }: any) => (
+        }: CellProps<SavedQueryObject>) => (
           // Only show custom type tags
           <TagsList
             tags={tags.filter(
@@ -435,14 +438,16 @@ function SavedQueryList({
               changed_on_delta_humanized: changedOn,
             },
           },
-        }: any) => <ModifiedInfo user={changedBy} date={changedOn} />,
+        }: CellProps<SavedQueryObject>) => (
+          <ModifiedInfo user={changedBy} date={changedOn} />
+        ),
         Header: t('Last modified'),
         accessor: 'changed_on_delta_humanized',
         size: 'xl',
         id: 'changed_on_delta_humanized',
       },
       {
-        Cell: ({ row: { original } }: any) => {
+        Cell: ({ row: { original } }: CellProps<SavedQueryObject>) => {
           const handlePreview = () => {
             handleSavedQueryPreview(original.id);
           };

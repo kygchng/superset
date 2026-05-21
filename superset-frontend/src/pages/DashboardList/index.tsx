@@ -16,6 +16,7 @@
  * specific language governing permissions and limitations
  * under the License.
  */
+import type { CellProps } from 'react-table';
 import { t } from '@apache-superset/core/translation';
 import {
   isFeatureEnabled,
@@ -319,7 +320,7 @@ function DashboardList(props: DashboardListProps) {
           row: {
             original: { id },
           },
-        }: any) =>
+        }: CellProps<Dashboard>) =>
           user?.userId && (
             <FaveStar
               itemId={id}
@@ -343,7 +344,7 @@ function DashboardList(props: DashboardListProps) {
               certification_details: certificationDetails,
             },
           },
-        }: any) => (
+        }: CellProps<Dashboard>) => (
           <Link to={url} title={dashboardTitle}>
             {certifiedBy && (
               <>
@@ -365,7 +366,7 @@ function DashboardList(props: DashboardListProps) {
           row: {
             original: { status },
           },
-        }: any) => (
+        }: CellProps<Dashboard>) => (
           <PublishedLabel isPublished={status === DashboardStatus.PUBLISHED} />
         ),
         Header: t('Status'),
@@ -407,7 +408,7 @@ function DashboardList(props: DashboardListProps) {
           row: {
             original: { owners = [] },
           },
-        }: any) => <FacePile users={owners} />,
+        }: CellProps<Dashboard>) => <FacePile users={owners} />,
         Header: t('Owners'),
         accessor: 'owners',
         disableSortBy: true,
@@ -421,13 +422,15 @@ function DashboardList(props: DashboardListProps) {
               changed_by: changedBy,
             },
           },
-        }: any) => <ModifiedInfo date={changedOn} user={changedBy} />,
+        }: CellProps<Dashboard>) => (
+          <ModifiedInfo date={changedOn} user={changedBy} />
+        ),
         Header: t('Last modified'),
         accessor: 'changed_on_delta_humanized',
         id: 'changed_on_delta_humanized',
       },
       {
-        Cell: ({ row: { original } }: any) => {
+        Cell: ({ row: { original } }: CellProps<Dashboard>) => {
           const handleDelete = () =>
             handleDashboardDelete(
               original,
