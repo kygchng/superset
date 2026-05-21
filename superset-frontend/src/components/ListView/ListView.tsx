@@ -28,6 +28,7 @@ import {
   ReactNode,
 } from 'react';
 import cx from 'classnames';
+import type { Row, UseRowSelectRowProps } from 'react-table';
 import TableCollection from '@superset-ui/core/components/TableCollection';
 import BulkTagModal from 'src/features/tags/BulkTagModal';
 import {
@@ -150,10 +151,21 @@ const BulkSelectWrapper = styled(Alert)`
 `;
 
 const bulkSelectColumnConfig = {
-  Cell: ({ row }: any) => (
-    <Checkbox {...row.getToggleRowSelectedProps()} id={row.id} />
+  Cell: ({
+    row,
+  }: {
+    row: Row & UseRowSelectRowProps<Record<string, unknown>>;
+  }) => (
+    <Checkbox
+      {...(row.getToggleRowSelectedProps() as Record<string, unknown>)}
+      id={row.id}
+    />
   ),
-  Header: ({ getToggleAllRowsSelectedProps }: any) => (
+  Header: ({
+    getToggleAllRowsSelectedProps,
+  }: {
+    getToggleAllRowsSelectedProps: () => Record<string, unknown>;
+  }) => (
     <Checkbox
       {...getToggleAllRowsSelectedProps()}
       id="header-toggle-all"
@@ -241,12 +253,12 @@ const ViewModeToggle = ({
     </Tooltip>
   </ViewModeContainer>
 );
-export interface ListViewProps<T extends object = any> {
+export interface ListViewProps<T extends object = Record<string, unknown>> {
   columns: any[];
   data: T[];
   count: number;
   pageSize: number;
-  fetchData: (conf: FetchDataConfig) => any;
+  fetchData: (conf: FetchDataConfig) => void;
   refreshData: () => void;
   addSuccessToast: (msg: string) => void;
   addDangerToast: (msg: string) => void;
@@ -257,7 +269,7 @@ export interface ListViewProps<T extends object = any> {
   bulkActions?: Array<{
     key: string;
     name: ReactNode;
-    onSelect: (rows: any[]) => any;
+    onSelect: (rows: any[]) => void;
     type?: 'primary' | 'secondary' | 'danger';
   }>;
   bulkSelectEnabled?: boolean;
@@ -279,7 +291,7 @@ export interface ListViewProps<T extends object = any> {
   }>;
 }
 
-export function ListView<T extends object = any>({
+export function ListView<T extends object = Record<string, unknown>>({
   columns,
   data,
   count,
@@ -457,7 +469,9 @@ export function ListView<T extends object = any>({
                           cta
                           onClick={() =>
                             action.onSelect(
-                              selectedFlatRows.map((r: any) => r.original),
+                              selectedFlatRows.map(
+                                (r: Row<Record<string, unknown>>) => r.original,
+                              ),
                             )
                           }
                         >
@@ -538,10 +552,15 @@ export function ListView<T extends object = any>({
                   bulkSelectEnabled={bulkSelectEnabled}
                   selectedFlatRows={selectedFlatRows}
                   toggleRowSelected={(rowId, value) => {
-                    const row = rows.find((r: any) => r.id === rowId);
+                    const row = rows.find(
+                      (r: Row<Record<string, unknown>>) => r.id === rowId,
+                    );
                     if (row) {
                       prepareRow(row);
-                      (row as any).toggleRowSelected(value);
+                      (
+                        row as Row<Record<string, unknown>> &
+                          UseRowSelectRowProps<Record<string, unknown>>
+                      ).toggleRowSelected(value);
                     }
                   }}
                   toggleAllRowsSelected={toggleAllRowsSelected}
