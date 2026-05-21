@@ -19,6 +19,7 @@
 import { t } from '@apache-superset/core/translation';
 import { SupersetClient } from '@superset-ui/core';
 import { useCallback, useMemo, useState } from 'react';
+import type { CellProps } from 'react-table';
 import { ConfirmStatusChange, Tooltip } from '@superset-ui/core/components';
 import {
   ModifiedInfo,
@@ -158,14 +159,14 @@ function RowLevelSecurityList(props: RLSProps) {
               changed_by: changedBy,
             },
           },
-        }: any) => <ModifiedInfo date={changedOn} user={changedBy} />,
+        }: CellProps<RLSObject>) => <ModifiedInfo date={changedOn} user={changedBy} />,
         Header: t('Last modified'),
         accessor: 'changed_on_delta_humanized',
         size: 'xl',
         id: 'changed_on_delta_humanized',
       },
       {
-        Cell: ({ row: { original } }: any) => {
+        Cell: ({ row: { original } }: CellProps<RLSObject>) => {
           const handleDelete = () =>
             handleRuleDelete(
               original,
