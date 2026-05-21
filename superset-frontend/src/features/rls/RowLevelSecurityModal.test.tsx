@@ -17,6 +17,7 @@
  * under the License.
  */
 import fetchMock from 'fetch-mock';
+import { SupersetClient } from '@superset-ui/core';
 import {
   act,
   render,
@@ -304,5 +305,74 @@ describe('Rule modal', () => {
       },
       { timeout: 10000 },
     );
+  });
+
+  test('Shows error toast when creating a rule fails', async () => {
+    const postSpy = jest
+      .spyOn(SupersetClient, 'post')
+      .mockRejectedValue(new Error('Network error'));
+
+    const addDangerToast = jest.fn();
+    const onHide = jest.fn();
+
+    await renderAndWait({
+      ...addNewRuleDefaultProps,
+      addDangerToast,
+      onHide,
+    });
+
+    const nameTextBox = screen.getByTestId('rule-name-test');
+    userEvent.type(nameTextBox, 'name');
+
+    await selectOption('birth_names', 'Tables');
+
+    const clause = await screen.findByTestId('clause-test');
+    userEvent.type(clause, 'gender="girl"');
+
+    const addButton = screen.getByRole('button', { name: /add/i });
+    await waitFor(() => userEvent.click(addButton), { timeout: 10000 });
+
+    await waitFor(
+      () => {
+        expect(addDangerToast).toHaveBeenCalled();
+      },
+      { timeout: 10000 },
+    );
+    expect(onHide).not.toHaveBeenCalled();
+
+    postSpy.mockRestore();
+  });
+
+  test('Shows error toast when updating a rule fails', async () => {
+    const putSpy = jest
+      .spyOn(SupersetClient, 'put')
+      .mockRejectedValue(new Error('Network error'));
+
+    const addDangerToast = jest.fn();
+    const onHide = jest.fn();
+
+    await renderAndWait({
+      ...addNewRuleDefaultProps,
+      addDangerToast,
+      onHide,
+      rule: {
+        id: 1,
+        name: 'rls 1',
+        filter_type: FilterType.Base,
+      },
+    });
+
+    const saveButton = screen.getByRole('button', { name: /save/i });
+    await waitFor(() => userEvent.click(saveButton));
+
+    await waitFor(
+      () => {
+        expect(addDangerToast).toHaveBeenCalled();
+      },
+      { timeout: 10000 },
+    );
+    expect(onHide).not.toHaveBeenCalled();
+
+    putSpy.mockRestore();
   });
 });

@@ -261,19 +261,27 @@ function RowLevelSecurityModal(props: RowLevelSecurityModalProps) {
     if (isEditMode && currentRule.id) {
       const updateId = currentRule.id;
       delete data.id;
-      updateResource(updateId, data).then(response => {
-        if (!response) {
-          return;
-        }
-        addSuccessToast(`Rule updated`);
-        hide();
-      });
+      updateResource(updateId, data)
+        .then(response => {
+          if (!response) {
+            return;
+          }
+          addSuccessToast(`Rule updated`);
+          hide();
+        })
+        .catch(() => {
+          addDangerToast(t('An error occurred while saving the rule'));
+        });
     } else if (currentRule) {
-      createResource(data).then(response => {
-        if (!response) return;
-        addSuccessToast(t('Rule added'));
-        hide();
-      });
+      createResource(data)
+        .then(response => {
+          if (!response) return;
+          addSuccessToast(t('Rule added'));
+          hide();
+        })
+        .catch(() => {
+          addDangerToast(t('An error occurred while saving the rule'));
+        });
     }
   };
 
