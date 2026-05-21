@@ -56,8 +56,6 @@ Usage example::
 
 from __future__ import annotations
 
-from typing import Dict
-
 
 def _byte_size_label(value: str | None) -> str:
     """Return a human-readable size label for a string value."""
@@ -72,7 +70,7 @@ def _byte_size_label(value: str | None) -> str:
 class OmittedFieldsBuilder:
     """Builder for constructing omission metadata dicts.
 
-    Produces a ``Dict[str, str]`` mapping field names to human-readable
+    Produces a ``dict[str, str]`` mapping field names to human-readable
     descriptions of what was omitted, including approximate sizes.
 
     Two field types are supported:
@@ -90,7 +88,7 @@ class OmittedFieldsBuilder:
     """
 
     def __init__(self) -> None:
-        self._fields: Dict[str, str] = {}
+        self._fields: dict[str, str] = {}
 
     def add_raw_field(
         self,
@@ -147,6 +145,6 @@ class OmittedFieldsBuilder:
             )
         return self
 
-    def build(self) -> Dict[str, str]:
+    def build(self) -> dict[str, str]:
         """Return the omission metadata dict."""
         return dict(self._fields)
